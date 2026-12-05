@@ -675,6 +675,7 @@
     <div class="navgroup">PLANEJAMENTO</div>
     <button class="navbtn" data-view="mensal-pluggy"><span class="ic">▥</span> Mensal Pluggy</button>
     <button class="navbtn" data-view="mensal-livre"><span class="ic">✎</span> Controle mensal</button>
+    <button class="navbtn" data-view="parcelamentos"><span class="ic">▤</span> Parcelamentos</button>
     <button class="navbtn" data-view="contas"><span class="ic">⌂</span> Bancos e faturas</button>
     <div class="navgroup">PREFERÊNCIAS</div>
     <button class="navbtn" data-view="config"><span class="ic">⚙</span> Configurações</button>
@@ -1265,7 +1266,7 @@ async function restore(){let t='';try{t=sessionStorage.getItem(TOKEN_KEY)||local
  try{const sess=await api('/session',true);sessionEmail=sess.email;mode='real';openApp();await loadStoredState();await loadMonth();}
  catch{logout('Sessão encerrada. Entre novamente.');}
 }
-const titles={dashboard:['Dashboard','Um panorama claro dos seus bancos e gastos.'],'debito-credito':['Contas x cartões','Saídas de contas bancárias e compras no crédito — sem duplicar faturas.'],extrato:['Extrato vinculado','Renomeie contas, organize categorias e grupos e classifique cada movimentação.'],cartoes:['Cartões e pagamentos','Crédito, débito, Pix e boletos separados — ou todos os gastos juntos.'],conciliacao:['Transferências internas','Concilie PIX entre suas próprias contas, sem duplicar receitas.'],'mensal-pluggy':['Mensal Pluggy','Movimentações bancárias do mês, sem lançamentos manuais.'],'mensal-livre':['Controle mensal','Receitas e despesas no estilo livre: manual, Pluggy ou misto.'],contas:['Bancos e faturas','Saldos, limites, vencimentos e qualidade das conexões.'],config:['Configurações','Sincronização, backup e privacidade.']};
+const titles={dashboard:['Dashboard','Um panorama claro dos seus bancos e gastos.'],'debito-credito':['Contas x cartões','Saídas de contas bancárias e compras no crédito — sem duplicar faturas.'],extrato:['Extrato vinculado','Renomeie contas, organize categorias e grupos e classifique cada movimentação.'],cartoes:['Cartões e pagamentos','Crédito, débito, Pix e boletos separados — ou todos os gastos juntos.'],conciliacao:['Transferências internas','Concilie PIX entre suas próprias contas, sem duplicar receitas.'],'mensal-pluggy':['Mensal Pluggy','Movimentações bancárias do mês, sem lançamentos manuais.'],'mensal-livre':['Controle mensal','Receitas e despesas no estilo livre: manual, Pluggy ou misto.'],parcelamentos:['Parcelamentos','Todas as compras parceladas e os compromissos dos próximos meses.'],contas:['Bancos e faturas','Saldos, limites, vencimentos e qualidade das conexões.'],config:['Configurações','Sincronização, backup e privacidade.']};
 function kpi(label,value,foot,icon='◈',tone=''){return `<div class="card kpi"><div class="iconbox">${icon}</div><div class="label">${esc(label)}</div><div class="number ${tone}">${displayedMoney(value)}</div><div class="foot">${esc(foot)}</div></div>`;}
 function noData(title='Nenhum dado para mostrar',hint='Consulte seus bancos ou abra a prévia fictícia.'){return `<div class="empty"><div class="icon">◌</div><strong>${esc(title)}</strong><div>${esc(hint)}</div></div>`;}
 function categoriesUI(){const d=countCategories();if(!d.length)return noData('Sem despesas classificadas','As categorias aparecerão depois da consulta.');
@@ -1753,11 +1754,12 @@ function banksPage(){const accounts=data?.accounts||[];return `<div class="split
 function settingsPage(){return `<div class="cols"><section class="card cardpad"><div class="splithead"><div><h2>Seus dados e segurança</h2><p>O banco original é somente leitura; salvamos ajustes, seleções e lançamentos manuais, não o extrato completo.</p></div></div><div class="subhead">Armazenamento do planejamento</div><div class="row"><span class="pill ${cloudEnabled&&!saveDirty?'good':'plain'}" id="save-indicator">${saveDirty?'Salvo localmente · pendente':cloudEnabled?'Cloudflare KV confirmado':'Local'}</span><button class="btn sm primary" data-save-now>☁ Salvar agora</button><button class="btn sm" data-sync-settings>Verificar nuvem</button></div><p class="miniinfo">${cloudEnabled?'Cloudflare KV conectado. Seus ajustes podem ser vistos em outro dispositivo com o mesmo login.':'Você está usando armazenamento local neste navegador. Para sincronizar as edições no celular e no computador, vincule FINANCE_KV ao Worker na Cloudflare.'}</p><div class="divider"></div><div class="subhead">Segurança financeira</div><p class="miniinfo">Seu login é validado no Cloudflare Worker. Não salve o Client Secret no HTML ou GitHub. Os extratos completos são consultados na Pluggy e não são gravados pelo painel. Alguns nomes de operações podem constar nos ajustes salvos.</p><button class="btn" data-toggle-values>${hiddenValues?'◉ Mostrar valores':'◉ Ocultar valores'}</button><div class="divider"></div><div class="subhead">Edição</div><p class="miniinfo">${state().manual.length} lançamentos manuais • ${Object.keys(state().overrides).length} transações ajustadas • ${monthlyEntries().filter(e=>e.ref==='linked').length} importações neste mês.</p></section><section class="card cardpad"><h2 style="font-size:18px;margin:0">Backup e testes</h2><p class="miniinfo">Faça cópia das suas anotações e lançamentos para não depender de um único dispositivo.</p><div class="stack" style="margin-top:18px"><button class="btn primary w100" data-export-json>↓ Exportar meu planejamento (JSON)</button><button class="btn w100" data-export-conflict>↓ Backup anterior à mesclagem (se existir)</button><button class="btn w100" data-export-csv>↓ Exportar lançamentos do mês (CSV)</button><button class="btn w100" data-import-json>↑ Restaurar backup (JSON)</button><button class="btn w100" data-demo>✨ Abrir dados fictícios</button><button class="btn w100" data-refresh>↻ Consultar Pluggy novamente</button><button class="btn danger w100" data-clear-planning>Limpar meus lançamentos e ajustes</button></div><div class="line"></div><p class="compact">Este laboratório não modifica o Pouler Finance original. No plano Cloudflare Workers Free e KV Free, chamadas acima dos limites deixam de funcionar até a renovação da cota, sem cobrança automática pelo plano Free.</p></section></div>`;}
 function render(){
  if($('#app').classList.contains('hidden'))return;
+ const monthControl=$('#month');monthControl.disabled=currentView==='parcelamentos';monthControl.title=currentView==='parcelamentos'?'Parcelamentos: referência fixa no mês atual de Brasília.':'';
  const [title,sub]=titles[currentView]||titles.dashboard;$('#page-title').textContent=title;$('#page-sub').textContent=sub;
  $('#connection-pill').textContent=mode==='demo'?'🧪 Exemplo':data?'● Pluggy conectada':'Sem dados';$('#connection-pill').className='pill '+(data?'good':'plain');
  const all=$$('.navbtn, #mobile-nav button');all.forEach(btn=>btn.classList.toggle('active',btn.dataset.view===currentView));
- const contents={dashboard:dashboard,'debito-credito':debitCreditView,extrato:extractView,cartoes:cardsView,conciliacao:reconciliationPage,'mensal-pluggy':linkedMonthly,'mensal-livre':freeMonthly,contas:banksPage,config:settingsPage};
- $('#view-content').innerHTML=((currentView==='dashboard'||currentView==='extrato'||currentView==='mensal-livre')?reconQuickLink():'')+(contents[currentView]||dashboard)();savedStatus();
+ const contents={dashboard:dashboard,'debito-credito':debitCreditView,extrato:extractView,cartoes:cardsView,conciliacao:reconciliationPage,'mensal-pluggy':linkedMonthly,'mensal-livre':freeMonthly,parcelamentos:pfParcelamentosPage,contas:banksPage,config:settingsPage};
+ $('#view-content').innerHTML=((currentView==='dashboard'||currentView==='extrato'||currentView==='mensal-livre')?reconQuickLink():'')+(currentView==='cartoes'?'<div style="margin-bottom:12px"><button type="button" class="btn soft" data-open="parcelamentos">▤ Ver parcelamentos e próximos meses</button></div>':'')+(contents[currentView]||dashboard)();savedStatus();
 }
 function changeView(to){if(!titles[to])return;currentView=to;$('#sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});render();}
 function showModal(content){$('#modal-content').innerHTML=content;$('#modal-backdrop').classList.remove('hidden');$('#modal-backdrop').setAttribute('aria-hidden','false');const inp=$('#modal-content input:not([type=checkbox])');inp?.focus();}
@@ -2932,6 +2934,137 @@ $('#month').value=monthNow();restore();
   // Não alteramos reconUndoPair do aplicativo original: a função pode ser const.
   // A composição continua armazenada separadamente em state().overrides.
 })();
+
+</script>
+<!-- Pouler Finance | guia nativa Parcelamentos -->
+<script>
+/* Pouler Finance | Parcelamentos v1 — leitura e projeção, sem escrita bancária */
+(function(root){
+  'use strict';
+  const monthIndex = s => { const m=/^(\d{4})-(0[1-9]|1[0-2])/.exec(String(s||'')); return m ? +m[1]*12 + +m[2]-1 : null; };
+  const monthKey = n => `${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}`;
+  const clean = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(?:parc(?:ela)?\.?\s*)?\d{1,3}\s*[/]\s*\d{1,3}\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const cents = n => Math.round(Math.abs(Number(n))*100);
+  function calculate(snapshots, base){
+    const start=monthIndex(base), accounts=new Map(), bills=new Map(), txs=new Map();
+    let uncertain=0, ambiguous=0;
+    for(const s of snapshots.filter(Boolean).sort((a,b)=>String(a.month||'').localeCompare(String(b.month||'')))){
+      for(const a of s.accounts||[]) if(a.type==='CREDIT') accounts.set(String(a.id),a);
+      for(const b of s.bills||[]) if(b.id) bills.set(String(b.id),b);
+      for(const t of s.transactions||[]){
+        if(!t.id) {uncertain++; continue;}
+        const key=String(t.accountId)+'|'+String(t.id), old=txs.get(key);
+        if(!old || (old.status!=='POSTED' && t.status==='POSTED') || (old.status===t.status)) txs.set(key,t);
+      }
+    }
+    const groups=new Map();
+    for(const t of txs.values()){
+      const acc=accounts.get(String(t.accountId)); if(!acc || t.type!=='DEBIT') continue;
+      if(/PAGAMENTO_FATURA/i.test(String(t.operationType||'')) || /pagamento (?:da |de |do )?fatura|pgto.*fatura|pagamento (?:do |de )?cart[aã]o/i.test(t.description||'')) continue;
+      const m=t.creditCardMetadata||{}, n=Number(m.installmentNumber??t.installmentNumber), total=Number(m.totalInstallments??t.totalInstallments), amount=cents(t.amount);
+      if(!Number.isInteger(n)||!Number.isInteger(total)||n<1||n>total||total<2||total>999||!Number.isFinite(amount)||amount<=0) continue;
+      const bill=bills.get(String(m.billId||t.billId||''));
+      const due=monthIndex(bill?.dueDate||m.billDueDate||t.billDueDate), date=monthIndex(t.date), purchase=String(m.purchaseDate||t.purchaseDate||'').slice(0,10);
+      const month=due??date;
+      if(month===null){uncertain++;continue;}
+      const merchant=clean(t.description||t.merchant?.name)||'compra sem descricao';
+      // Open Finance não expõe ID de compra parcelada. Mesma conta, comerciante,
+      // valor, total, e data original (ou mês inicial inferido) compõem o grupo.
+      const baseKey=JSON.stringify([String(t.accountId),String(m.cardNumber||''),merchant,amount,total,/^\d{4}-\d{2}-\d{2}$/.test(purchase)?purchase:month-n+1]);
+      if(!groups.has(baseKey)) groups.set(baseKey,[]);
+      groups.get(baseKey).push({t,acc,n,total,amount,month,due,first:month-n+1});
+    }
+    const plans=[];
+    for(const group of groups.values()){
+      const byNumber=new Map();
+      for(const r of group){if(!byNumber.has(r.n))byNumber.set(r.n,[]);byNumber.get(r.n).push(r);}
+      // Remove apenas duplicata provável pendente/confirmada, com mesmo mês e número.
+      for(const [n,rows] of byNumber){
+        const posted=rows.filter(r=>r.t.status==='POSTED');
+        const pending=rows.filter(r=>r.t.status==='PENDING');
+        if(posted.length===1 && pending.length===1 && rows.length===2 && posted[0].month===pending[0].month && posted[0].t.date===pending[0].t.date){byNumber.set(n,posted);ambiguous++;}
+        else rows.sort((a,b)=>a.month-b.month||String(a.t.id).localeCompare(String(b.t.id)));
+      }
+      const count=Math.max(...Array.from(byNumber.values(),a=>a.length));
+      if(count>1) ambiguous++;
+      for(let i=0;i<count;i++){
+        const records=Array.from(byNumber.values(),a=>a[i]).filter(Boolean).sort((a,b)=>b.n-a.n);
+        if(!records.length) continue;
+        const anchor=records.find(r=>r.due!==null)||records[0];
+        const first=anchor.first, last=first+anchor.total-1;
+        // Prioriza vencimento da fatura quando informado. Datas divergentes
+        // indicam projeção de baixa confiança, não uma fatura confirmada.
+        const estimate=records.some(r=>r.due===null||r.first!==first);
+        const actual=new Map(records.map(r=>[r.n,r]));
+        const schedule=[];
+        for(let n=1;n<=anchor.total;n++){
+          const r=actual.get(n), m=r?.due??(first+n-1);
+          if(m<start) continue;
+          schedule.push({month:m,n,amount:r?.amount??anchor.amount,confirmed:r?.due!==null&&r?.due!==undefined});
+        }
+        if(!schedule.length)continue;
+        plans.push({accountId:String(anchor.acc.id),acc:anchor.acc,name:String(anchor.t.description||'Compra parcelada').replace(/\s+(?:parc(?:ela)?\.?\s*)?\d+\s*\/\s*\d+\s*$/i,''),total:anchor.total,amount:anchor.amount,last:Math.max(last,...schedule.map(s=>s.month)),schedule,estimate:estimate||schedule.some(s=>!s.confirmed)});
+      }
+    }
+    return {plans,accounts:Array.from(accounts.values()),uncertain,ambiguous,start};
+  }
+  if(typeof module!=='undefined' && module.exports){module.exports={calculate,monthIndex,monthKey};return;}
+  if(root.__pfParcelamentosV1 || typeof render!=='function'||typeof titles==='undefined'||typeof api!=='function')return;
+  root.__pfParcelamentosV1=true;
+  const style=document.createElement('style');style.textContent=`.side{overflow-y:auto}.sidebottom{flex-shrink:0}.pf-parc-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.pf-parc-space{margin-top:15px}.pf-parc-filter{max-width:290px}.pf-parc-scroll{max-height:520px;overflow:auto}.pf-parc-scroll th{position:sticky;top:0;z-index:1}.pf-parc-bar{height:7px;background:var(--lav);border-radius:9px;min-width:70px;overflow:hidden;margin-top:5px}.pf-parc-bar i{display:block;height:100%;background:var(--accent);border-radius:9px}.pf-parc-month{font-weight:750;white-space:nowrap}@media(max-width:740px){.pf-parc-summary{grid-template-columns:1fr}.pf-parc-filter{max-width:none}}`;document.head.append(style);
+  const ui={card:'all',selectedMonth:null,history:[],loading:false,error:'',owner:null,base:null,attempted:false,serial:0};
+  const owner=()=>mode==='real'?token:mode;
+  const money=n=>displayedMoney(n/100);
+  const label=a=>bankLabel(a);
+  const monthLabel=n=>new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(Math.floor(n/12),n%12,1)));
+  function clearHistory(){ui.serial++;Object.assign(ui,{owner:owner(),base:monthNow(),history:[],loading:false,error:'',attempted:false,selectedMonth:null,card:'all'});}
+  async function loadHistory(){
+    if(ui.loading||mode!=='real'||!token||busy)return;
+    const serial=++ui.serial, identity=owner(), base=monthIndex(monthNow());
+    ui.loading=true;ui.error='';ui.attempted=true;ui.history=[];render();
+    const missed=[];
+    // Histórico curto para evitar consultas excessivas. Reutiliza o mês já carregado.
+    for(let offset=0;offset>=-2;offset--){
+      if(serial!==ui.serial||owner()!==identity)return;
+      const key=monthKey(base+offset);
+      if(data?.month===key && Array.isArray(data.transactions)){if(data.warnings?.length)missed.push(key+' (avisos)');continue;}
+      try{const s=await api('/data?month='+encodeURIComponent(key),true);if(serial!==ui.serial||owner()!==identity)return;if(!Array.isArray(s.transactions))throw Error('Resposta sem transações');ui.history.push(s);if(s.warnings?.length)missed.push(key+' (avisos)');}
+      catch(e){if(serial!==ui.serial||owner()!==identity)return;missed.push(key);if(e.httpStatus===401)break;}
+    }
+    if(serial!==ui.serial||owner()!==identity)return;
+    ui.loading=false;ui.error=missed.length?'Consulta parcial: '+missed.join(', ')+'.':'';if(currentView==='parcelamentos')render();
+  }
+  function page(){
+    if(owner()!==ui.owner||monthNow()!==ui.base)clearHistory();
+    if(mode==='real'&&token&&!ui.attempted&&!ui.loading&&data&&!busy){ui.attempted=true;Promise.resolve().then(()=>{if(currentView==='parcelamentos'&&owner()===ui.owner&&!busy)loadHistory();else ui.attempted=false;});}
+    const snapshots=mode==='demo'?[demoData(monthNow())]:[...ui.history,data].filter(s=>s && (!s.month || (monthIndex(s.month)>=monthIndex(monthNow())-2 && monthIndex(s.month)<=monthIndex(monthNow()))));
+    const r=calculate(snapshots,monthNow());
+    const cards=r.accounts;
+    if(ui.card!=='all'&&!cards.some(a=>String(a.id)===ui.card))ui.card='all';
+    const plans=r.plans.filter(p=>ui.card==='all'||p.accountId===ui.card);
+    const end=Math.max(r.start+11,...plans.map(p=>p.last));
+    const months=[];for(let m=r.start;m<=end;m++)months.push({m,total:0,confirmed:0,count:0});
+    const sum=(list)=>list.reduce((a,b)=>a+b.amount,0);
+    for(const p of plans)for(const s of p.schedule){const row=months[s.month-r.start];if(row){row.total+=s.amount;row.confirmed+=s.confirmed?s.amount:0;row.count++;}}
+    const total=months.reduce((a,b)=>a+b.total,0), peak=Math.max(1,...months.map(m=>m.total));
+    const chosen=ui.selectedMonth, detail=plans.filter(p=>chosen===null||p.schedule.some(s=>s.month===chosen));
+    const current=months[0]?.total||0, next=months[1]?.total||0;
+    const coverage=mode==='demo'?'Dados fictícios de demonstração.':ui.loading?'Consultando histórico…':ui.attempted?'Consulta de até 3 meses, incluindo o atual.':'Dados da consulta atual. Use Buscar histórico para ampliar a cobertura.';
+    const k=(name,n,foot)=>`<div class="card kpi"><div class="label">${name}</div><div class="number">${money(n)}</div><div class="foot">${foot}</div></div>`;
+    return `<div class="splithead"><div><div class="over">PLANEJAMENTO</div><h2>Parcelamentos</h2><p>Todos os cartões, em um só lugar. Referência: mês atual de Brasília.</p></div><button class="btn soft" data-pf-parc-history ${ui.loading||mode!=='real'||busy?'disabled':''}>${ui.loading?'Buscando…':'↻ Buscar histórico'}</button></div>
+    <div class="banner${ui.error?' warn':''}">${esc(coverage)} ${esc(ui.error)} Os valores são estimativas de parcelas, não o valor integral da fatura nem confirmação de dívida em aberto. Compras sem metadados podem ficar de fora; agrupamentos e valores podem divergir em caso de estorno, antecipação ou parcelas de valores diferentes. ${r.ambiguous?'Há agrupamentos potencialmente ambíguos. ':''}${r.uncertain?'Há registros incompletos. ':''}</div>
+    <div class="field pf-parc-filter" style="margin-bottom:14px"><label for="pf-parc-card">Cartão</label><select class="select" id="pf-parc-card"><option value="all">Todos os cartões (${cards.length})</option>${cards.map(a=>`<option value="${esc(String(a.id))}" ${ui.card===String(a.id)?'selected':''}>${esc(label(a))}</option>`).join('')}</select></div>
+    <div class="pf-parc-summary">${k('Parcelas deste mês',current,'Inclui parcelas já faturadas ou previstas, mesmo se pagas')}${k('Próximo mês',next,'Previsão das compras identificadas')}${k('Total nos meses futuros',total-current,'Não inclui o mês atual')}</div>
+    <section class="card cardpad pf-parc-space"><div class="charthead"><div><h3>Compromissos por mês</h3><div class="chartcap">Clique em um mês para ver suas compras. Mínimo de 12 meses.</div></div><span class="pill">${plans.length} compra(s)</span></div>${plans.length?'': '<div class="banner warn">Nenhuma compra parcelada identificada na consulta. Isso não significa ausência de dívida.</div>'}<div class="tablewrap pf-parc-scroll"><table class="tbl"><thead><tr><th>Mês</th><th>Parcelas</th><th>Valor previsto</th><th>Com fatura identificada*</th></tr></thead><tbody>${months.map(x=>`<tr><td class="pf-parc-month"><button class="btn sm ${chosen===x.m?'soft':''}" data-pf-parc-month="${x.m}">${esc(monthLabel(x.m))}</button></td><td data-label="Parcelas">${x.count}</td><td data-label="Valor previsto" class="money">${money(x.total)}<div class="pf-parc-bar"><i style="width:${x.total/peak*100}%"></i></div></td><td data-label="Com fatura identificada" class="money">${money(x.confirmed)}</td></tr>`).join('')}</tbody></table></div><p class="miniinfo">* Vencimento vinculado a uma fatura enviada pelo banco; não indica pagamento. Demais meses são estimados pela data disponível e sequência de parcelas.</p></section>
+    <section class="card cardpad pf-parc-space"><div class="charthead"><div><h3>${chosen===null?'Compras parceladas identificadas':esc(monthLabel(chosen))}</h3><div class="chartcap">${detail.length} compra(s) · ${chosen===null?'do mês atual em diante':'detalhamento do mês'}</div></div>${chosen===null?'':'<button class="btn sm" data-pf-parc-all>Ver todas</button>'}</div>${detail.length?`<div class="tablewrap pf-parc-scroll"><table class="tbl"><thead><tr><th>Compra / cartão</th><th>Parcela do mês exibido</th><th>Valor da parcela</th><th>Restante a partir do mês atual</th><th>Último mês previsto</th></tr></thead><tbody>${detail.sort((a,b)=>a.last-b.last).map(p=>{const s=p.schedule.find(s=>s.month===(chosen??r.start));return `<tr><td class="desc">${esc(p.name)}<small>${esc(label(p.acc))}${p.estimate?' · estimativa':''}</small></td><td data-label="Parcela">${s?`${s.n}/${p.total}`:'—'}</td><td data-label="Valor da parcela" class="money">${money(s?.amount??p.amount)}</td><td data-label="Restante, incluindo o mês atual" class="money">${money(sum(p.schedule))}</td><td data-label="Último mês previsto">${esc(monthLabel(p.last))}</td></tr>`}).join('')}</tbody></table></div>`:noData('Sem parcelas nesta seleção','Escolha outro cartão ou consulte o histórico.')}</section>`;
+  }
+  root.pfParcelamentosPage=page;
+  document.querySelector('#sync-btn').addEventListener('click',()=>{if(mode==='real'&&currentView==='parcelamentos')clearHistory();},true);
+  document.querySelector('#view-content').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;if(btn.hasAttribute('data-pf-parc-history'))loadHistory();else if(btn.hasAttribute('data-pf-parc-month')){ui.selectedMonth=Number(btn.dataset.pfParcMonth);render();}else if(btn.hasAttribute('data-pf-parc-all')){ui.selectedMonth=null;render();}});
+  document.querySelector('#view-content').addEventListener('change',e=>{if(e.target.id==='pf-parc-card'){ui.card=e.target.value;ui.selectedMonth=null;render();}});
+  // Limpa as cópias de histórico quando sai da sessão, inclusive troca de login.
+  const originalLogout=logout;logout=function(...args){const result=originalLogout(...args);clearHistory();return result;};
+})(typeof window!=='undefined'?window:globalThis);
 
 </script>
 </body>
